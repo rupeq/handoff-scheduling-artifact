@@ -1,0 +1,21 @@
+exit 1  # Historical launcher for inspection only
+#!/bin/bash
+set -euo pipefail
+umask 077
+export LC_ALL=C
+sha256sum --quiet -c program.sha256
+(cd $SENDER_DIR && sha256sum --quiet -c SHA256SUMS && echo '6c241f77bf8219bb9525414e50f636c2cdd741e2573d287c9676cf587f6bf20b  linkcal.py' | sha256sum -c)
+(cd $CALIBRATION_DIR && sha256sum --quiet -c SHA256SUMS)
+test ! -e raw
+source ./core.sh
+date -Is
+python3 -ISB -u full.py LOCAL-ONLY-79360 02:00:00:00:00:01,02:00:00:00:00:02
+echo member > "$cg/cpuset.cpus.partition"
+trap - EXIT
+date -Is
+python3 -ISB verify_private.py | tee authentication.txt
+python3 -ISB analyze.py | tee results.txt
+find raw -type f ! -name private.key -print0 | sort -z | xargs -0 sha256sum > data.sha256
+sha256sum authentication.txt results.txt pairs.csv delays.csv program.sha256 data.sha256 > verified.sha256
+date -Is > VERIFIED
+echo VERIFIED

@@ -1,0 +1,3 @@
+N,cases,runs,changes_at_b,max_wait,zero_TV,positive_TV,worst_TV,pair_wait_sum,pair_reports
+10,529,5290,43,7,4,525,1/10,15882,9920
+20,529,10580,43,7,4,525,1/20,34602,19840

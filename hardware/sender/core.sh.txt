@@ -1,0 +1,11 @@
+exit 1  # Historical launcher for inspection only
+set -eu
+cg=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)
+test "$(cat "$cg/cpuset.cpus")" = 7,23
+test "$(cat "$cg/cpuset.cpus.partition")" = member
+echo isolated > "$cg/cpuset.cpus.partition"
+trap 'echo member > "$cg/cpuset.cpus.partition"' EXIT
+cat "$cg/cpuset.cpus.partition" "$cg/cpuset.cpus.effective"
+test "$(cat "$cg/cpuset.cpus.partition")" = isolated
+test "$(cat "$cg/cpuset.cpus.effective")" = 7,23
+chrt -r 10 true
