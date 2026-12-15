@@ -1,9 +1,13 @@
 # Transmission Budgets and Waiting Times for Hiding Sensor Activity Before a Handoff
-[Download the v1.0.0 archive](https://github.com/rupeq/handoff-scheduling-artifact/releases/tag/v1.0.0) · [Numerical methods](artifact/METHODS.md) · [Data attribution](artifact/NOTICE.md)
+[Download the v1.1.0 archive](https://github.com/rupeq/handoff-scheduling-artifact/releases/tag/v1.1.0) · [Numerical methods](artifact/METHODS.md) · [Data attribution](artifact/NOTICE.md)
 
 This repository contains the code and measurements for a study of slotted transmission schedules before a handoff. On a dedicated Ethernet link, Full cap reduced mean local waiting from 170.246 to 160.508 ms per report relative to Padded control. Both policies used eight frames per window. This comparison covers all 496 arrival pairs and ten labels per policy. The hardware run tests local transmission timing. The privacy guarantee applies to the occupied-slot model.
 
 Extract the ZIP and open a terminal in the folder containing this file. The checks run offline as an ordinary user. No network interface, clock adjustment, root privileges or original event logs are needed. Do not use Python optimization flags.
+
+## Formal proofs
+
+[Lean sources and verification instructions](https://github.com/rupeq/traffic-shaping-lean/tree/handoff-v1.0.0/handoff) cover the terminal-reserve game, the two thresholds for a one-start reduction, minimum idle traffic, optimal waiting at that minimum, and the uniform-pair timer. The finite checks include the two ten-label waiting totals. Trace analysis and Ethernet measurements are evaluated separately by the scripts below.
 
 ## Reproduce the results
 
