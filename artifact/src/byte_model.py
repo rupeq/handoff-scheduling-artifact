@@ -3,6 +3,13 @@ import hashlib
 from math import erf, sqrt
 import numpy as np
 
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    if not __debug__:
+        raise SystemExit("Enable assertions by removing -O or -OO")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from common import CASES, PAIRS, REFERENCE, compare
 
 
@@ -52,3 +59,7 @@ def check(out):
     print("NetShaper model stream SHA-256", stream.hexdigest())
     print("Release + padding: 24 seed blocks match SHA-256, incomplete at slot 31",
           [int(r[1]-r[2]) for r in totals])
+
+
+if __name__ == "__main__":
+    check(Path(sys.argv[1]) if len(sys.argv) > 1 else None)

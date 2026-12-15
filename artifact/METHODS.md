@@ -31,3 +31,19 @@ For each horizon in II, lower bounds exclude the next smaller cap. At fixed posi
 Each SHA-256 input is a C-order little-endian float64 array of shape (2,16,529,32), indexing release then padding, replicate, case and slot. The concatenation uses increasing k then j. Its digest is in `reference/stream.sha256`. The external name replay.bin identifies the stream. No binary file is required. `reference/batches_by.csv` gives the 24 individual digest targets and counts.
 
 Each scale has 63,488 pair trials. C counts trials with at least 256−1e−8 useful bytes released. W counts cleared trials with total release at most 1024 bytes and more than eight positive releases. W1 additionally requires at least nine releases of one byte or more. ninth_after counts W trials whose ninth positive release follows clearance. Late means the second arrival is at or after 30. The event lower bound is Φ(128/σ)−1/2 for the first-slot release indicator. Releases precede packetization. They cannot establish physical transmission counts.
+
+## Floating-point replay
+
+The reference run used Linux x86-64, glibc 2.39, CPython 3.12.3 and NumPy 2.5.5 on a virtual CPU without FMA. NumPy RandomState generates Gaussian samples using a logarithm. The glibc implementation selected at startup can round this operation differently depending on CPU features. Even one changed bit changes the digest.
+
+In a controlled replay on the same installation with QEMU user mode 8.2.2 (CPU max), the first seed 1212000 gave `2a0bbb4464f65c9076bea1bacdf714644413f1605d64ca761922518f9c93ba4a`. With `GLIBC_TUNABLES=glibc.cpu.hwcaps=-FMA` it gave the original `07a0f91aeb4a4c5b169767e6930a366e2794b751c4302f759c85e0edc0cb0934`. For this seed, of 135,424 accepted polar draws, all logarithm inputs matched but 12 logarithms and six scale factors differed. Both scalar reconstructions reproduced their respective RandomState streams exactly.
+
+Across all 24 blocks the unmasked run differed from the original simulator output in 237 of 13,000,704 binary64 values (maximum absolute difference 2.843 × 10⁻¹⁴ bytes, rounded up). All 168 counts agreed. The masked run matched all 24 digests and the concatenated stream. The original hashes remain mandatory. Other C libraries and architectures may differ. Use the reference platform for byte-level comparison.
+
+To reproduce the byte check alone from the root of this release, run
+
+```sh
+GLIBC_TUNABLES=glibc.cpu.hwcaps=-FMA python3 -IB artifact/src/byte_model.py
+```
+
+For v1.1.0 apply the same environment setting to `python3 -IB artifact/check.py`. Changing it after Python starts is insufficient.

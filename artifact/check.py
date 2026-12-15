@@ -1,5 +1,7 @@
 """Offline checks for the 10+4 numerical artifact."""
 import argparse
+import os
+import platform
 from hashlib import sha256
 from pathlib import Path
 import subprocess
@@ -32,6 +34,26 @@ def math_examples(out):
         (out / "theorems.txt").write_bytes(result)
     print("Theorem examples: deletion thresholds, 8,970,390 triple-case tests, "
           "padded control and independent windows OK", flush=True)
+
+
+def check_byte_model(out):
+    # glibc selects its libm routines at process startup. Pin only the byte
+    # reconstruction child, keeping the caller and all other checks unchanged.
+    if sys.platform == "linux" and platform.machine() == "x86_64":
+        env = os.environ.copy()
+        setting = "glibc.cpu.hwcaps="
+        fields = [f for f in env.get("GLIBC_TUNABLES", "").split(":") if f]
+        masks = [f[len(setting):] for f in fields if f.startswith(setting)]
+        other = [f for f in fields if not f.startswith(setting)]
+        env["GLIBC_TUNABLES"] = ":".join(other + [setting + ",".join(masks + ["-FMA"])])
+        print("Byte model: requesting glibc.cpu.hwcaps=-FMA in child", flush=True)
+        args = [sys.executable, "-IB", str(ROOT / "src" / "byte_model.py")]
+        if out is not None:
+            args.append(str(out))
+        subprocess.run(args, env=env, check=True)
+    else:
+        import byte_model
+        byte_model.check(out)
 
 
 def main():
@@ -79,8 +101,7 @@ def main():
     if args.tables_only:
         print("PASS Tables I-V, Fig. 1 and finite theorem examples. Byte model skipped.")
     else:
-        import byte_model
-        byte_model.check(args.out)
+        check_byte_model(args.out)
         print("PASS Tables I-V, Fig. 1, finite theorem examples and 24 byte-model hashes.")
 
 

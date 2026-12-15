@@ -4,7 +4,7 @@ Numerical artifact for the 10+4 version, 15 December 2026. The [revised snapshot
 
 ## Quick start
 
-From the directory containing the extracted `artifact` folder, run the following command with **CPython 3.12.3 and NumPy 2.5.5**. The tested platform is Linux x86-64. NumPy is the only dependency outside the standard library. The interpreter, packages and wheels are external. The command performs no installation or download.
+From the directory containing the extracted `artifact` folder, run the following command with **CPython 3.12.3 and NumPy 2.5.5**. The reference platform is Ubuntu 24.04 x86-64 with glibc 2.39. The checker requests the non-FMA glibc path for the byte model subprocess. See [floating-point replay](METHODS.md#floating-point-replay) before comparing raw digests on another platform. NumPy is the only dependency outside the standard library. The interpreter, packages and wheels are external. The command performs no installation or download.
 
 ```sh
 python3 -IB artifact/check.py --out results

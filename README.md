@@ -1,9 +1,19 @@
 # Transmission Budgets and Waiting Times for Hiding Sensor Activity Before a Handoff
-[Download the v1.1.0 archive](https://github.com/rupeq/handoff-scheduling-artifact/releases/tag/v1.1.0) · [Numerical methods](artifact/METHODS.md) · [Data attribution](artifact/NOTICE.md)
+[Download the v1.1.1 archive](https://github.com/rupeq/handoff-scheduling-artifact/releases/tag/v1.1.1) · [Numerical methods](artifact/METHODS.md) · [Data attribution](artifact/NOTICE.md)
 
 This repository contains the code and measurements for a study of slotted transmission schedules before a handoff. On a dedicated Ethernet link, Full cap reduced mean local waiting from 170.246 to 160.508 ms per report relative to Padded control. Both policies used eight frames per window. This comparison covers all 496 arrival pairs and ten labels per policy. The hardware run tests local transmission timing. The privacy guarantee applies to the occupied-slot model.
 
 Extract the ZIP and open a terminal in the folder containing this file. The checks run offline as an ordinary user. No network interface, clock adjustment, root privileges or original event logs are needed. Do not use Python optimization flags.
+
+## Byte replay on Linux x86-64
+
+The [v1.1.0 archive cited in the paper](https://github.com/rupeq/handoff-scheduling-artifact/releases/tag/v1.1.0) needs an explicit glibc setting on some CPUs. Run this from the extracted archive root with CPython 3.12.3 and NumPy 2.5.5.
+
+```sh
+GLIBC_TUNABLES=glibc.cpu.hwcaps=-FMA python3 -IB artifact/check.py
+```
+
+Starting with v1.1.1, the standard command sets this flag for the byte model subprocess on Linux x86-64. All numerical rules, data, seeds and reference hashes remain unchanged. See [the platform check](artifact/METHODS.md#floating-point-replay).
 
 ## Formal proofs
 
@@ -20,7 +30,7 @@ On Linux with CPython 3.12.3 and NumPy 2.5.5, run
 The hardware check uses only the standard library. It prints Tables SI and SII, verifies every recorded slot and recomputes the 5.72% reduction from hardware timestamps. To omit only the Gaussian byte experiment when NumPy is unavailable, use python3 -IBS artifact/check.py --tables-only for the last command. See artifact/README.md for CSV export and optional original-trace checks. The SHA-256 manifest checks integrity relative to this copy.
 
 * artifact/ contains the finite examples, Fig. 1, Tables I–V and the byte reconstruction. The 24 seed-specific array digests are in artifact/reference/batches_by.csv. The aggregate inputs in artifact/data/casas.csv and winter.csv support replay and cluster resampling. See artifact/DATA.md and artifact/NOTICE.md for provenance, scope and attribution. Raw household event logs are excluded.
-* hardware/ contains the timing data and sender sources described below. Paper Section VI and Supplement Section V use only the last run. This package is independent of the earlier Lean snapshot cited in the paper.
+* hardware/ contains the timing data and sender sources described below. Paper Section VI and Supplement Section V use only the last run. The hardware checks run independently of Lean.
 
 ## Acquisition history
 
